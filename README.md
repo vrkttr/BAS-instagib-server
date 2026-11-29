@@ -173,11 +173,11 @@ docker compose up -d
 | Variable | Default | Meaning |
 |---|---|---|
 | `BAS_MAPS` | empty = all official maps | Map pool, comma-separated, e.g. `sulfur_gate,stone_tech,mymap`. Players vote after every match |
-| `BAS_FRAG_LIMIT` | `25` DM · `75` TDM · `10` duel | Kills (DM, duel) or team kills (TDM) that end the match (1–1000). `BAS_KILL_LIMIT` is the same setting |
+| `BAS_FRAG_LIMIT` | `25` DM · `75` TDM · `10` duel | Kills (DM, duel) or team kills (TDM) that end the match (0–1000, `0` = no frag limit, only the time limit ends the match). `BAS_KILL_LIMIT` is the same setting |
 | `BAS_TIME_LIMIT` | `10` | Time limit in minutes (1–120) |
 | `BAS_TEAM_BALANCE` | `true` | TDM: players are put into the smaller team and may only switch to it. `false` lets them choose freely |
 
-A match ends when the frag limit or the time limit is reached, whichever comes first. Always on: ready check and
+A match ends when the frag limit or the time limit is reached, whichever comes first. With `BAS_FRAG_LIMIT=0` only the time limit ends it. Always on: ready check and
 countdown before every match, and a queue for full servers.
 
 ### Bots
@@ -303,7 +303,7 @@ US keyboards). On your server it tells you that you are an admin, and `help` lis
 |---|---|
 | `status` | Settings and all players with their account IDs |
 | `timelimit <1-120>` | Time limit in minutes – during a match from the next match on |
-| `fraglimit <1-1000\|default>` | Frag limit – during a match from the next match on |
+| `fraglimit <0-1000\|default>` | Frag limit, `0` = time limit only – during a match from the next match on |
 | `map <name>` | Changes the map right away and restarts the match |
 | `restart` | Restarts the match |
 | `kick <name\|#id>` | Removes a player, who cannot rejoin **this server** for 15 minutes (no penalty anywhere else) |
