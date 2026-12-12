@@ -1,9 +1,9 @@
 <p align="center"><img src="images/header.png" alt="BAS: Instagib" width="720"></p>
 
-<h1 align="center">BAS: Instagib – Community Server</h1>
+<h1 align="center">BAS: Instagib Community Server</h1>
 
 <p align="center">
-Run your own server for <a href="https://bas-instagib.com"><b>BAS: Instagib</b></a> – the free railgun arena shooter in your browser.<br>
+Run your own server for <a href="https://bas-instagib.com"><b>BAS: Instagib</b></a>, the free railgun arena shooter in your browser.<br>
 One Docker container, one UDP port, listed in the in-game server browser within seconds.
 </p>
 
@@ -20,11 +20,11 @@ One Docker container, one UDP port, listed in the in-game server browser within 
 
 ## At a glance
 
-- **Deathmatch, Team Deathmatch and Duel (1v1)** – the same official image the BAS team runs.
-- **Bots** that fill empty slots and leave as soon as a player joins.
+- **Deathmatch, Team Deathmatch and Duel (1v1)**, the same official image the BAS team runs.
+- **Mimic bots** that fill empty slots, adapt to every single player and leave as soon as a player joins.
 - **Manage it in-game** from the console: limits, map, restart, kick, add or remove bots.
 - **Your own touch**: welcome message, timed announcements, country flag, reserved slots for your clan, custom bot names.
-- **Custom maps** from the browser-based map editor – players download them automatically.
+- **Custom maps** from the browser-based map editor. Players download them automatically.
 - **Safe by default**: read-only file system, no root, no open TCP port, only the unmodified official code is listed.
 
 ## How it works
@@ -127,7 +127,7 @@ For Windows there is a ready-made launcher:
 |---|---|
 | `config.env` | your settings (same keys as `.env.example`) |
 | `maps\` | custom maps (`.basc`), see [Maps and the map editor](#maps-and-the-map-editor) |
-| `engine\` | the portable Docker engine incl. your server ID – do not delete it, or the server gets a new ID |
+| `engine\` | the portable Docker engine incl. your server ID. Do not delete it, or the server gets a new ID |
 
 <details>
 <summary>Requirements and notes for Windows</summary>
@@ -150,8 +150,8 @@ For Windows there is a ready-made launcher:
 
 ## Settings
 
-All settings live in the `.env` file (Windows: `config.env`). Everything else – master server address, tick rate,
-game rules, protection – is built into the image and cannot be changed. After every change:
+All settings live in the `.env` file (Windows: `config.env`). Everything else (master server address, tick rate,
+game rules, protection) is built into the image and cannot be changed. After every change:
 
 ```bash
 docker compose up -d
@@ -166,7 +166,7 @@ docker compose up -d
 | `BAS_PORT` | `40000` | UDP port of the server (same port outside and inside) |
 | `BAS_PASSWORD` | empty | Password; empty = public server |
 | `BAS_MAX_PLAYERS` | `12` | Player limit (1–12; duel is always 2) |
-| `BAS_COUNTRY` | empty | Two-letter country code (`DE`, `US`, `FR` …) – shows a flag in front of your server name |
+| `BAS_COUNTRY` | empty | Two-letter country code (`DE`, `US`, `FR` …), shows a flag in front of your server name |
 
 ### Match
 
@@ -186,6 +186,8 @@ countdown before every match, and a queue for full servers.
 |---|---|---|
 | `BAS_BOTS` | `false` | `true` fills empty slots with bots, see [Bots](#bots) |
 | `BAS_MAX_BOTS` | `11` | Upper limit for the number of bots (0–11) |
+| `BAS_BOT_SKILL` | `mimic` | `mimic`: bots adapt their strength to every player, see [Mimic bots](#mimic-bots). `fixed`: every bot keeps its own random skill. The old value `adaptive` still works and means `mimic` |
+| `BAS_BOT_EDGE` | `0.58` | Mimic bots: share of bot-vs-player duels the player should win (0.3–0.9). Higher = easier bots |
 | `BAS_BOT_NAMES` | built-in names | Your own bot names, comma-separated, e.g. `Alpha,Bravo,Charlie` (1–24 letters, digits, spaces, `_ - .`; max. 64; no duplicates). With more bots than names they get a number (`Alpha 2`) |
 
 ### Admins and reserved slots
@@ -225,6 +227,7 @@ BAS_TIME_LIMIT=15
 BAS_FRAG_LIMIT=30
 BAS_BOTS=true
 BAS_MAX_BOTS=4
+BAS_BOT_SKILL=mimic
 BAS_BOT_NAMES=Alpha,Bravo,Charlie,Delta
 BAS_SERVER_ADMINS=4711
 BAS_RESERVED_SLOTS=2
@@ -252,7 +255,7 @@ BAS_BROADCAST_ORDER=random
 <p align="center"><img src="images/duel.svg" alt="Duel: the winner stays, the loser goes to the back of the queue" width="860"></p>
 
 `BAS_MODE=duel` runs a 1v1 server like in Quake 3. Two players fight, the **winner stays** and the **loser goes to
-the back of the queue**. Everybody else watches as a spectator while waiting – joining a running duel puts you
+the back of the queue**. Everybody else watches as a spectator while waiting. Joining a running duel puts you
 into the queue automatically, and the game switches you in when it is your turn (you have 20 seconds). On a draw
 both stay. With `BAS_BOTS=true` a lone player fights a bot until somebody joins. Duels have their own leaderboard.
 
@@ -270,18 +273,37 @@ slot for a real player:
 | 6 players | 5 bots | 5 bots |
 | 11 players | 0 bots | 0 bots |
 
-- When a player joins, a bot leaves **immediately** – players never end up in the queue because of bots.
+- When a player joins, a bot leaves **immediately**, so players never end up in the queue because of bots.
   In TDM every player replaces one bot and the bot leaves the larger team.
-- Every bot has a random skill from "medium" to "really good" (reaction time, aim, turning speed, field of view,
-  hearing, bunny-hopping) and a random look.
+- Every bot has its own character (reaction time, turning speed, field of view, hearing, bunny-hopping, caution)
+  and a random look.
+- Bots aim like people: fast flicks that overshoot a little and correct, a slightly shaky hand, a sensitivity of
+  their own, and they zoom for long shots. They strafe, jump and dodge left and right in fights.
 - Bots move freely through every map, including custom maps: the server builds a navigation grid from the map
   geometry when it starts (about one second per map). They also use jump pads in every direction.
 - Without real players the server stays in warmup; bots alone never play a match.
-- Matches with bots count **exactly like matches without bots**: XP, statistics and skill rating – even if you
-  play alone against bots. For the rating, bots count as opponents with a fixed rating between 900 ("medium")
-  and 1600 ("really good"). Bots have no account and never appear in leaderboards.
+- Matches with bots count **exactly like matches without bots**: XP, statistics and skill rating, even if you
+  play alone against bots. For the rating, bots count with the strength they actually played against you (see
+  below), so farming weak bots does not work. Bots have no account and never appear in leaderboards.
 - The server browser shows bots next to the players; the scoreboard shows `BOT` instead of a ping.
-- Server admins can add and remove bots while the server is running, see the next section.
+- Server admins can add and remove bots while the server is running, and put them into one TDM team, see the
+  next section.
+
+### Mimic bots
+
+With `BAS_BOT_SKILL=mimic` (the default) bots play every player about as well as that player, just a little
+worse:
+
+- **A level per player.** It starts from the player's skill rating in the current mode and moves after every duel
+  between that player and a bot. Win a lot and the bots get better, lose a lot and they ease off.
+- **Always a bit behind you.** The level settles where the player wins about 58 % of their duels against bots
+  (`BAS_BOT_EDGE`).
+- **Per opponent, not per server.** A bot fights a beginner like a beginner and the best player on the server
+  like a strong player, in the same match. It changes smoothly while it switches targets, never in jumps.
+- **Fair rating.** At the end of the match every player is rated against the bot strength they actually faced.
+
+`BAS_BOT_SKILL=fixed` turns this off: every bot keeps a random skill from "medium" to "really good" for its whole
+stay.
 
 ---
 
@@ -302,19 +324,19 @@ US keyboards). On your server it tells you that you are an admin, and `help` lis
 | Command | Effect |
 |---|---|
 | `status` | Settings and all players with their account IDs |
-| `timelimit <1-120>` | Time limit in minutes – during a match from the next match on |
-| `fraglimit <0-1000\|default>` | Frag limit, `0` = time limit only – during a match from the next match on |
+| `timelimit <1-120>` | Time limit in minutes; during a match from the next match on |
+| `fraglimit <0-1000\|default>` | Frag limit, `0` = time limit only; during a match from the next match on |
 | `map <name>` | Changes the map right away and restarts the match |
 | `restart` | Restarts the match |
 | `kick <name\|#id>` | Removes a player, who cannot rejoin **this server** for 15 minutes (no penalty anywhere else) |
-| `addbot [1-11]` | Adds bots (default 1) |
+| `addbot [1-11] [cyan\|orange]` | Adds bots (default 1). In TDM with a team they only join that team (max. 6 per team) and team balance never moves them. Example for 2 players vs. 5 bots: `addbot 5 orange` |
 | `kickbot [name\|#id\|all]` | Removes one bot (without a name the last one) or all bots |
 | `bots <on\|off>` · `maxbots <0-11>` · `teambalance <on\|off>` | Same as the settings of the same name |
 
 - Console changes last until the server restarts; then the values from `.env` apply again.
 - Every admin command is written to the server log with the player's name and account ID.
 - Only registered accounts can be admins, never guests. Admin commands are disabled during clan wars.
-- Bans for the whole game stay with the BAS team – report players in the game.
+- Bans for the whole game stay with the BAS team. Report players in the game.
 
 **Reserved slots:** with `BAS_RESERVED_SLOTS=2` and `BAS_RESERVED_IDS=1203,1999` the last two slots stay free
 for those accounts and for every server admin. Everybody else waits in the queue once only reserved slots are
@@ -337,7 +359,7 @@ BAS_BROADCAST_ORDER=random
 ```
 
 - **Welcome message** (`BAS_MOTD`): shown when a player joins and after every map change.
-- **Announcements** (`BAS_BROADCAST`): one line every `BAS_BROADCAST_INTERVAL` minutes, in order or at random –
+- **Announcements** (`BAS_BROADCAST`): one line every `BAS_BROADCAST_INTERVAL` minutes, in order or at random,
   only while at least one player is on the server.
 - **Player stats** (`BAS_JOIN_STATS`, on by default): 3 seconds after joining, every signed-in player sees their
   playtime and frags on your server, their best accuracy and best K/D here, and their total kills. Only verified
@@ -371,22 +393,22 @@ with a random one and lets the players vote after every match; new official maps
 with every update.
 
 <table>
-<tr><td align="center" width="33%"><img src="images/maps/dark_church.jpg" alt="Dark Church" width="260"><br><b>Dark Church</b><br><code>dark_church</code></td><td align="center" width="33%"><img src="images/maps/iron_lung.jpg" alt="Iron Lung" width="260"><br><b>Iron Lung</b><br><code>iron_lung</code></td><td align="center" width="33%"><img src="images/maps/lakeside_prison.jpg" alt="Lakeside Prison" width="260"><br><b>Lakeside Prison</b><br><code>lakeside_prison</code></td></tr>
-<tr><td align="center" width="33%"><img src="images/maps/medieval_techno.jpg" alt="Medieval Techno" width="260"><br><b>Medieval Techno</b><br><code>medieval_techno</code></td><td align="center" width="33%"><img src="images/maps/neo_city.jpg" alt="Neo City" width="260"><br><b>Neo City</b><br><code>neo_city</code></td><td align="center" width="33%"><img src="images/maps/stone_tech.jpg" alt="Stone Tech" width="260"><br><b>Stone Tech</b><br><code>stone_tech</code></td></tr>
-<tr><td align="center" width="33%"><img src="images/maps/sulfur_gate.jpg" alt="Sulfur Gate" width="260"><br><b>Sulfur Gate</b><br><code>sulfur_gate</code></td><td align="center" width="33%"><img src="images/maps/toxic_core.jpg" alt="Toxic Core" width="260"><br><b>Toxic Core</b><br><code>toxic_core</code></td><td align="center" width="33%"><img src="images/maps/train_wrack.jpg" alt="Train Wrack" width="260"><br><b>Train Wrack</b><br><code>train_wrack</code></td></tr>
+<tr><td align="center" width="25%"><img src="images/maps/acid_yard.jpg" alt="Acid Yard" width="200"><br><b>Acid Yard</b><br><code>acid_yard</code></td><td align="center" width="25%"><img src="images/maps/castle_corridor.jpg" alt="Castle Corridor" width="200"><br><b>Castle Corridor</b><br><code>castle_corridor</code></td><td align="center" width="25%"><img src="images/maps/dark_church.jpg" alt="Dark Church" width="200"><br><b>Dark Church</b><br><code>dark_church</code></td><td align="center" width="25%"><img src="images/maps/hyper_garden.jpg" alt="Hyper Garden" width="200"><br><b>Hyper Garden</b><br><code>hyper_garden</code></td></tr>
+<tr><td align="center" width="25%"><img src="images/maps/iron_lung.jpg" alt="Iron Lung" width="200"><br><b>Iron Lung</b><br><code>iron_lung</code></td><td align="center" width="25%"><img src="images/maps/lakeside_prison.jpg" alt="Lakeside Prison" width="200"><br><b>Lakeside Prison</b><br><code>lakeside_prison</code></td><td align="center" width="25%"><img src="images/maps/medieval_techno.jpg" alt="Medieval Techno" width="200"><br><b>Medieval Techno</b><br><code>medieval_techno</code></td><td align="center" width="25%"><img src="images/maps/neo_city.jpg" alt="Neo City" width="200"><br><b>Neo City</b><br><code>neo_city</code></td></tr>
+<tr><td align="center" width="25%"><img src="images/maps/stone_tech.jpg" alt="Stone Tech" width="200"><br><b>Stone Tech</b><br><code>stone_tech</code></td><td align="center" width="25%"><img src="images/maps/sulfur_gate.jpg" alt="Sulfur Gate" width="200"><br><b>Sulfur Gate</b><br><code>sulfur_gate</code></td><td align="center" width="25%"><img src="images/maps/toxic_core.jpg" alt="Toxic Core" width="200"><br><b>Toxic Core</b><br><code>toxic_core</code></td><td align="center" width="25%"><img src="images/maps/train_wrack.jpg" alt="Train Wrack" width="200"><br><b>Train Wrack</b><br><code>train_wrack</code></td></tr>
 </table>
 
-If you set `BAS_MAPS`, only your selection is played – new official maps then have to be added by hand.
+If you set `BAS_MAPS`, only your selection is played, so new official maps then have to be added by hand.
 
 **Custom maps** are made in the browser with the **BAS map editor**: <https://mapeditor.bas-instagib.com>.
 
 1. **Build** the map from modular parts (floors, walls, stairs, ramps, platforms, doors, jump pads …).
-   A **jump pad** launches players straight up, or – with **Set target** – in an arc onto any spot you click;
+   A **jump pad** launches players straight up, or (with **Set target**) in an arc onto any spot you click;
    the editor shows the flight path in green. Add **spawn points** (for TDM ideally team spawns `cyan` and
    `orange`), ad panels at visible spots, and kill volumes for pits.
-2. **Test** it with **▶ Test in game** – real movement, before anyone else plays it.
+2. **Test** it with **▶ Test in game**: real movement, before anyone else plays it.
 3. **Bake** the lighting with **☀ Bake** (runs in your browser on all CPU cores).
-4. **Export** – you get `<mapname>.basc`.
+4. **Export**: you get `<mapname>.basc`.
 5. Put the file into `maps/` next to `compose.yaml` (Windows: `maps\` next to the exe).
 6. Add it to the pool together with the official maps you want to keep, e.g.
    `BAS_MAPS=dark_church,iron_lung,sulfur_gate,mymap`, then `docker compose up -d`.
@@ -406,7 +428,7 @@ The only port to open is the UDP port from `BAS_PORT`, e.g. with `ufw`:
 sudo ufw allow 40000/udp
 ```
 
-- **Same port outside and inside** – also when forwarding the port on a router.
+- **Same port outside and inside**, also when forwarding the port on a router.
 - **Cloud providers** (Hetzner, netcup, AWS, Oracle …): open the port in their firewall/security group as well.
 - No TCP port is needed; the connection to the master server is outgoing.
 
@@ -414,10 +436,10 @@ sudo ufw allow 40000/udp
 
 Every server needs its **own UDP port** and its **own data volume** (which holds its server ID).
 
-**Option A – one folder per server:** clone the repository once per server, give each `.env` a different
+**Option A, one folder per server:** clone the repository once per server, give each `.env` a different
 `BAS_PORT` (e.g. 40001, 40002) and run `docker compose up -d` in each folder.
 
-**Option B – one file:** `examples/multi-server.compose.yaml` starts four servers (DM and TDM, each public and
+**Option B, one file:** `examples/multi-server.compose.yaml` starts four servers (DM and TDM, each public and
 password-protected) on ports 40001–40004:
 
 ```bash
@@ -490,9 +512,9 @@ startup (`docker compose logs --tail=300`). Passwords are never written to the l
 On first start the server creates a key in its data volume. The **server ID** (16 characters) is derived from it,
 printed in the log, and stays the same as long as the volume exists.
 
-**Verified servers ✓** – with or without password or bots – count fully: XP, daily challenges, statistics and
-skill rating. **Servers that are not verified** count for nothing. Players can filter the browser by
-*with XP* / *without XP*. Verification is granted by the BAS team based on the server ID – just ask.
+**Verified servers ✓** count fully, with or without password or bots: XP, daily challenges, statistics
+and skill rating all apply. **Servers that are not verified** count for nothing. Players can filter the browser by
+*with XP* / *without XP*. Verification is granted by the BAS team based on the server ID, just ask.
 
 ## Why a modified image is not listed
 
